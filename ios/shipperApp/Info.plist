@@ -35,6 +35,10 @@
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
+	<key>NSCameraUsageDescription</key>
+	<string>We need camera access to capture your license or document picture.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>We need photo library access to select your license or document image.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
