@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Colors, FontFamily, SvgImage, Svgs, ms, mvs, rf } from '../../helpers';
+import RoleLogo from '../RoleLogo';
 
 interface OnboardingHeaderProps {
   onSkip: () => void;
@@ -15,7 +16,7 @@ export const OnboardingHeader: React.FC<OnboardingHeaderProps> = ({ onSkip, show
 
       {/* Fleetronix Logo */}
       <View style={styles.logoContainer}>
-        <SvgImage source={Svgs.logo} width={ms(135)} height={mvs(34)} />
+        <RoleLogo width={ms(135)} height={mvs(34)} />
       </View>
 
       {/* Skip Button */}

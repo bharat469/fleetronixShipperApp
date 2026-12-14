@@ -1,15 +1,17 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { FontFamily, BriefcaseIcon, TruckIcon, ms, mvs, rf } from '../../helpers';
 
 interface CompanyFleetStepperProps {
   activeStep?: 'company' | 'fleet';
   showFleet?: boolean;
+  onStepPress?: (step: 'company' | 'fleet') => void;
 }
 
 export const CompanyFleetStepper: React.FC<CompanyFleetStepperProps> = ({
   activeStep = 'company',
   showFleet = false,
+  onStepPress,
 }) => {
   const isCompanyActive = activeStep === 'company';
 
@@ -17,7 +19,10 @@ export const CompanyFleetStepper: React.FC<CompanyFleetStepperProps> = ({
     <View style={styles.container}>
       {/* Company Details Step */}
       <View style={styles.stepWrapper}>
-        <View
+        <TouchableOpacity
+          activeOpacity={onStepPress ? 0.7 : 1}
+          disabled={!onStepPress}
+          onPress={() => onStepPress?.('company')}
           style={[
             styles.stepBadge,
             isCompanyActive ? styles.activeStepBadge : styles.inactiveStepBadge,
@@ -36,7 +41,7 @@ export const CompanyFleetStepper: React.FC<CompanyFleetStepperProps> = ({
           >
             Company Details
           </Text>
-        </View>
+        </TouchableOpacity>
       </View>
 
       {/* Fleet Details Step — Only rendered if showFleet is true */}
@@ -44,7 +49,10 @@ export const CompanyFleetStepper: React.FC<CompanyFleetStepperProps> = ({
         <>
           <View style={styles.dashedConnector} />
           <View style={styles.stepWrapper}>
-            <View
+            <TouchableOpacity
+              activeOpacity={onStepPress ? 0.7 : 1}
+              disabled={!onStepPress}
+              onPress={() => onStepPress?.('fleet')}
               style={[
                 styles.stepBadge,
                 !isCompanyActive ? styles.activeStepBadge : styles.inactiveStepBadge,
@@ -63,7 +71,7 @@ export const CompanyFleetStepper: React.FC<CompanyFleetStepperProps> = ({
               >
                 Fleet Details
               </Text>
-            </View>
+            </TouchableOpacity>
           </View>
         </>
       )}

@@ -8,21 +8,23 @@ import {
   TouchableWithoutFeedback,
   Platform,
 } from 'react-native';
-import { RedCrossIcon, FontFamily, ms, mvs, rf } from '../helpers';
+import { RedCrossIcon, FontFamily, ms, mvs, rf, formatErrorMessage } from '../helpers';
 
 interface ErrorBottomSheetProps {
   visible: boolean;
   onClose: () => void;
   title?: string;
-  errorMessage: string;
+  errorMessage: any;
 }
 
 export const ErrorBottomSheet: React.FC<ErrorBottomSheetProps> = ({
   visible,
   onClose,
-  title = 'Signup Failed',
+  title = 'Operation Failed',
   errorMessage,
 }) => {
+  const displayMessage = formatErrorMessage(errorMessage, 'An unexpected error occurred.');
+
   return (
     <Modal
       visible={visible}
@@ -46,7 +48,7 @@ export const ErrorBottomSheet: React.FC<ErrorBottomSheetProps> = ({
               <Text style={styles.title}>{title}</Text>
 
               {/* Error Message */}
-              <Text style={styles.subtitle}>{errorMessage}</Text>
+              <Text style={styles.subtitle}>{displayMessage}</Text>
 
               {/* Try Again Button */}
               <TouchableOpacity

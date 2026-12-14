@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, ImageStyle, StyleProp } from 'react-native';
-import Svg, { Path, Circle } from 'react-native-svg';
+import Svg, { Path, Circle, Rect, Polygon } from 'react-native-svg';
 
 /**
  * Native Right Arrow SVG Component
@@ -214,6 +214,25 @@ export const CloudCheckIcon: React.FC<{ width?: number | string; height?: number
       d="M28 36L35 42L49 26"
       stroke={color}
       strokeWidth="3.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+/**
+ * Cloud Upload SVG Icon
+ */
+export const CloudUploadIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 24,
+  height = 24,
+  color = '#CA1C24',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+      stroke={color}
+      strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -556,6 +575,69 @@ export const ClockIcon: React.FC<{ width?: number | string; height?: number | st
 );
 
 /**
+ * Native Receipt Dollar SVG Icon (used by DriverExpenseModal)
+ */
+export const ReceiptDollarIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 20,
+  height = 20,
+  color = '#DC2626',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M4 2H20V22L17 20L14 22L12 20L10 22L7 20L4 22V2Z"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path d="M12 7V9M12 15V17M9 10.5C9 9.12 10.34 8 12 8C13.66 8 15 9.12 15 10.5C15 11.88 13.66 13 12 13C10.34 13 9 14.12 9 15.5C9 16.88 10.34 18 12 18C13.66 18 15 16.88 15 15.5" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+/**
+ * Native Layers SVG Icon (used by DriverExpenseModal trip count)
+ */
+export const LayersIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#475569',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path d="M12 2L2 7L12 12L22 7L12 2Z" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <Path d="M2 17L12 22L22 17" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <Path d="M2 12L12 17L22 12" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+/**
+ * Native Download SVG Icon (used by DriverExpenseModal Excel export)
+ */
+export const DownloadIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#16A34A',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path d="M21 15V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V15" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <Path d="M7 10L12 15L17 10" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <Path d="M12 15V3" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+/**
+ * Native Swap Horizontal SVG Icon (used by DriverExpenseModal route display)
+ */
+export const SwapHorizontalIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 14,
+  height = 14,
+  color = '#94A3B8',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path d="M7 16H3L3 20M17 8H21V4M3 16C3 12.686 5.686 10 9 10H21M3 8C3 8 5 8 9 8C13 8 15 10.686 15 14V20" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+/**
  * SVG Helper
  * Target Path: src/helpers/svgs.tsx
  *
@@ -637,6 +719,624 @@ export const SvgImage: React.FC<SvgImageProps> = ({ source, width = '100%', heig
 };
 
 export type SvgsType = typeof Svgs;
+
+/**
+ * Native Calendar SVG Icon
+ */
+export const CalendarIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 18,
+  height = 18,
+  color = '#475569',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M19 4H5C3.89543 4 3 4.89543 3 6V20C3 21.1046 3.89543 22 5 22H19C20.1046 22 21 21.1046 21 20V6C21 4.89543 20.1046 4 19 4Z"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path d="M16 2V6M8 2V6M3 10H21" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+/**
+ * Native Filter / Sliders SVG Icon
+ */
+export const FilterSlidersIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 18,
+  height = 18,
+  color = '#0F172A',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path d="M4 21V14M4 10V3M12 21V12M12 8V3M20 21V16M20 12V3M1 14H7M9 8H15M17 16H23" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+/**
+ * Native Chat Bubble SVG Icon
+ */
+export const ChatBubbleIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#DC2626',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M21 11.5C21.0034 12.8199 20.6951 14.1219 20.1 15.3C19.3944 16.7118 18.3098 17.8992 16.9674 18.7293C15.6251 19.5594 14.0782 19.9994 12.5 20C11.1801 20.0035 9.87812 19.6951 8.7 19.1L3 21L4.9 15.3C4.30493 14.1219 3.99656 12.8199 4 11.5C4.00061 9.92179 4.44061 8.37488 5.27072 7.03258C6.10083 5.69028 7.28825 4.6056 8.7 3.90003C9.87812 3.30496 11.1801 2.99659 12.5 3.00003H13C15.0843 3.11502 17.053 3.99479 18.5291 5.47089C20.0052 6.94699 20.885 8.91568 21 11V11.5Z"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+/**
+ * Native Leaf / Plant SVG Icon
+ */
+export const LeafIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#16A34A',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+/**
+ * Native Box / Package SVG Icon
+ */
+export const BoxPackageIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#16A34A',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M16.5 9.4 7.55 4.24M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+/**
+ * Native Clear Circle SVG Icon
+ */
+export const ClearCircleIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 18,
+  height = 18,
+  color = '#94A3B8',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Circle cx="12" cy="12" r="10" fill={color} />
+    <Path d="M15 9L9 15M9 9L15 15" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+/**
+ * Native Paperclip / Attachment SVG Icon
+ */
+export const PaperclipIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 20,
+  height = 20,
+  color = '#64748B',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+/**
+ * Native Back Arrow (<) SVG Icon
+ */
+export const BackArrowIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 20,
+  height = 20,
+  color = '#0F172A',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M15 18l-6-6 6-6"
+      stroke={color}
+      strokeWidth={2.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+/**
+ * Native Star SVG Icon
+ */
+export const StarIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#F59E0B',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill={color}>
+    <Path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+  </Svg>
+);
+
+export const PhoneIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#0F172A',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+export const PdfIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 24,
+  height = 24,
+  color = '#DC2626',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M14 2v6h6M10 12H8v6M8 15h2M14 12h-2v6M14 15h1.5"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+
+/**
+ * Native Chevron Down SVG Icon
+ */
+export const ChevronDownIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#15803D',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M6 9l6 6 6-6"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+export const SendIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#FFFFFF',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M22 2L11 13"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M22 2L15 22L11 13L2 9L22 2Z"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill={color}
+    />
+  </Svg>
+);
+
+export const EnvelopeIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#FFFFFF',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+export const MessageBotIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#FFFFFF',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Rect x="3" y="10" width="18" height="11" rx="2" stroke={color} strokeWidth={2} />
+    <Circle cx="12" cy="4" r="2" stroke={color} strokeWidth={2} />
+    <Path d="M12 6v4M8 15h.01M16 15h.01M9 18h6" stroke={color} strokeWidth={2} strokeLinecap="round" />
+  </Svg>
+);
+
+export const FunnelFilterIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#334155',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+export const SortArrowsIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#334155',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+export const WarningTriangleIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#DC2626',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4m0 4h.01"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+export const CompassTrackingIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#334155',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Circle cx="12" cy="12" r="10" stroke={color} strokeWidth={2} />
+    <Polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" stroke={color} strokeWidth={1.8} />
+  </Svg>
+);
+
+export const PlanHandoverIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#334155',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+export const DriverBadgeIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#64748B',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Rect x="3" y="4" width="18" height="16" rx="2" stroke={color} strokeWidth={2} />
+    <Circle cx="9" cy="10" r="2" stroke={color} strokeWidth={2} />
+    <Path d="M15 8h2m-2 4h2M6 16c0-1.5 1.5-2 3-2s3 .5 3 2m3 0h2" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+  </Svg>
+);
+
+export const BuildingShipperIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#64748B',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M9 9h1m4 0h1m-6 4h1m4 0h1m-6 4h1m4 0h1"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
+/**
+ * Bottom Tab Asset Icons from src/assets/bottomTab
+ */
+export const TabHomeIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 20,
+  height = 20,
+  color = '#B0B8C1',
+}) => (
+  <Svg width={width} height={height} viewBox="5 2.5 16.5 16.5" fill="none">
+    <Path
+      d="M8.06385 16.7479H10.6337V12.2951C10.6337 12.0662 10.7149 11.8705 10.8773 11.708C11.0398 11.5456 11.2355 11.4643 11.4644 11.4643H15.1197C15.3487 11.4643 15.5443 11.5456 15.7068 11.708C15.8693 11.8705 15.9505 12.0662 15.9505 12.2951V16.7479H18.5203V8.88345L13.2921 4.96229L8.06385 8.88345V16.7479ZM6.40234 16.7479V8.88345C6.40234 8.61761 6.45957 8.36839 6.57403 8.13578C6.68849 7.90316 6.8528 7.70932 7.06695 7.55425L12.2952 3.63308C12.5905 3.41155 12.9228 3.30078 13.2921 3.30078C13.6613 3.30078 13.9936 3.41155 14.289 3.63308L19.5172 7.55425C19.7313 7.70932 19.8956 7.90316 20.0101 8.13578C20.1246 8.36839 20.1818 8.61761 20.1818 8.88345V16.7479C20.1818 17.2049 20.0191 17.596 19.6938 17.9214C19.3684 18.2468 18.9772 18.4094 18.5203 18.4094H15.1197C14.8908 18.4094 14.6951 18.3282 14.5327 18.1658C14.3702 18.0033 14.289 17.8076 14.289 17.5787V13.1258H12.2952V17.5787C12.2952 17.8076 12.2139 18.0033 12.0515 18.1658C11.889 18.3282 11.6933 18.4094 11.4644 18.4094H8.06385C7.6069 18.4094 7.21575 18.2468 6.89038 17.9214C6.56502 17.596 6.40234 17.2049 6.40234 16.7479Z"
+      fill={color}
+    />
+  </Svg>
+);
+
+export const TabLoadsIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 20,
+  height = 20,
+  color = '#B0B8C1',
+}) => (
+  <Svg width={width} height={height} viewBox="6 2 15.5 15.5" fill="none">
+    <Path
+      d="M8.81244 15.4845H18.6818L17.504 7.26002H9.99027L8.81244 15.4845ZM13.7463 5.73697C13.9905 5.73697 14.1956 5.65432 14.3614 5.48901C14.5273 5.32385 14.6102 5.11908 14.6102 4.87472C14.6102 4.63049 14.5275 4.42545 14.3622 4.25961C14.1971 4.09377 13.9923 4.01084 13.7479 4.01084C13.5037 4.01084 13.2987 4.09349 13.1328 4.2588C12.967 4.42396 12.8841 4.62873 12.8841 4.87309C12.8841 5.11732 12.9667 5.32236 13.132 5.4882C13.2972 5.65405 13.502 5.73697 13.7463 5.73697ZM15.9708 5.73697H17.504C17.8855 5.73697 18.2161 5.8622 18.4958 6.11265C18.7755 6.36311 18.9458 6.67449 19.0067 7.04679L20.1846 15.2713C20.2522 15.7291 20.136 16.133 19.8359 16.4828C19.5357 16.8326 19.151 17.0075 18.6818 17.0075H8.81244C8.34321 17.0075 7.95852 16.8326 7.65838 16.4828C7.35824 16.133 7.24201 15.7291 7.3097 15.2713L8.48753 7.04679C8.54845 6.67449 8.71876 6.36311 8.99846 6.11265C9.27816 5.8622 9.60876 5.73697 9.99027 5.73697H11.5235C11.4693 5.59482 11.4287 5.45517 11.4016 5.31803C11.3746 5.18075 11.361 5.03271 11.361 4.87391C11.361 4.21107 11.5931 3.64768 12.0572 3.18373C12.5212 2.71977 13.0848 2.48779 13.7477 2.48779C14.4107 2.48779 14.974 2.71977 15.4377 3.18373C15.9014 3.64768 16.1332 4.21107 16.1332 4.87391C16.1332 5.03271 16.1197 5.18075 16.0926 5.31803C16.0656 5.45517 16.0249 5.59482 15.9708 5.73697Z"
+      fill={color}
+    />
+  </Svg>
+);
+
+export const TabShipmentIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 24,
+  height = 18,
+  color = '#B0B8C1',
+}) => (
+  <Svg width={width} height={height} viewBox="13 3.5 20 14.5" fill="none">
+    <Path
+      d="M16.9137 16.7259C16.4116 16.209 16.1679 15.5813 16.1827 14.8428H15.0196C14.7907 14.8428 14.595 14.7616 14.4326 14.5992C14.2701 14.4367 14.1889 14.241 14.1889 14.0121C14.1889 13.7832 14.2701 13.5875 14.4326 13.425C14.595 13.2626 14.7907 13.1813 15.0196 13.1813H16.8251C17.0688 12.9007 17.3587 12.6829 17.6947 12.5278C18.0307 12.3727 18.3906 12.2952 18.7746 12.2952C19.1586 12.2952 19.5205 12.3727 19.8602 12.5278C20.1998 12.6829 20.4915 12.9007 20.7352 13.1813H24.3573L26.1739 5.42762H17.4676C17.2387 5.42762 17.043 5.34639 16.8805 5.18394C16.7181 5.02148 16.6368 4.82579 16.6368 4.59687C16.6368 4.36795 16.7181 4.17226 16.8805 4.0098C17.043 3.84734 17.2387 3.76611 17.4676 3.76611H27.2151C27.4883 3.76611 27.708 3.86765 27.8742 4.07072C28.0403 4.2738 28.0902 4.50825 28.0237 4.7741L27.4699 7.14452H29.2754C29.5412 7.14452 29.7905 7.20175 30.0231 7.31621C30.2557 7.43067 30.4495 7.59497 30.6046 7.80912L32.2883 10.0466C32.4359 10.2386 32.5338 10.4509 32.5818 10.6835C32.6298 10.9161 32.6316 11.1469 32.5873 11.3758L32.0224 14.1782C31.9855 14.3702 31.8913 14.529 31.74 14.6545C31.5886 14.7801 31.4132 14.8428 31.2138 14.8428H30.3498C30.3646 15.5813 30.1191 16.209 29.6132 16.7259C29.1074 17.2428 28.4852 17.5013 27.7468 17.5013C27.0083 17.5013 26.388 17.2428 25.8859 16.7259C25.3838 16.209 25.1401 15.5813 25.1548 14.8428H21.3777C21.3924 15.5813 21.1469 16.209 20.6411 16.7259C20.1352 17.2428 19.5131 17.5013 18.7746 17.5013C18.0362 17.5013 17.4159 17.2428 16.9137 16.7259ZM26.484 11.4091H30.8815L30.948 11.0435L29.2643 8.80603H27.0933L26.484 11.4091ZM24.4238 12.9155L24.5622 12.3174C24.6545 11.9186 24.7672 11.4349 24.9001 10.8663C24.9444 10.6669 24.9905 10.4786 25.0385 10.3014C25.0865 10.1242 25.1253 9.95431 25.1548 9.79186L25.2933 9.19371C25.3856 8.79495 25.4982 8.31127 25.6311 7.74266C25.7641 7.17405 25.8767 6.69037 25.969 6.29161L26.1074 5.69346L26.1739 5.42762L24.3573 13.1813L24.4238 12.9155ZM14.1335 11.6971C13.9046 11.6971 13.7089 11.6158 13.5464 11.4534C13.384 11.2909 13.3027 11.0952 13.3027 10.8663C13.3027 10.6374 13.384 10.4417 13.5464 10.2792C13.7089 10.1168 13.9046 10.0355 14.1335 10.0355H17.0577C17.2867 10.0355 17.4824 10.1168 17.6448 10.2792C17.8073 10.4417 17.8885 10.6374 17.8885 10.8663C17.8885 11.0952 17.8073 11.2909 17.6448 11.4534C17.4824 11.6158 17.2867 11.6971 17.0577 11.6971H14.1335ZM15.8947 8.57342C15.6658 8.57342 15.4701 8.49219 15.3076 8.32973C15.1452 8.16727 15.0639 7.97158 15.0639 7.74266C15.0639 7.51374 15.1452 7.31805 15.3076 7.15559C15.4701 6.99313 15.6658 6.91191 15.8947 6.91191H19.7051C19.934 6.91191 20.1297 6.99313 20.2922 7.15559C20.4546 7.31805 20.5358 7.51374 20.5358 7.74266C20.5358 7.97158 20.4546 8.16727 20.2922 8.32973C20.1297 8.49219 19.934 8.57342 19.7051 8.57342H15.8947ZM18.7746 15.8398C19.0405 15.8398 19.2639 15.7493 19.4448 15.5684C19.6257 15.3875 19.7162 15.1641 19.7162 14.8982C19.7162 14.6324 19.6257 14.409 19.4448 14.2281C19.2639 14.0472 19.0405 13.9567 18.7746 13.9567C18.5088 13.9567 18.2854 14.0472 18.1045 14.2281C17.9236 14.409 17.8331 14.6324 17.8331 14.8982C17.8331 15.1641 17.9236 15.3875 18.1045 15.5684C18.2854 15.7493 18.5088 15.8398 18.7746 15.8398ZM27.7468 15.8398C28.0126 15.8398 28.236 15.7493 28.4169 15.5684C28.5979 15.3875 28.6883 15.1641 28.6883 14.8982C28.6883 14.6324 28.5979 14.409 28.4169 14.2281C28.236 14.0472 28.0126 13.9567 27.7468 13.9567C27.481 13.9567 27.2576 14.0472 27.0767 14.2281C26.8957 14.409 26.8053 14.6324 26.8053 14.8982C26.8053 15.1641 26.8957 15.3875 27.0767 15.5684C27.2576 15.7493 27.481 15.8398 27.7468 15.8398Z"
+      fill={color}
+    />
+  </Svg>
+);
+
+export const TabPaymentIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 20,
+  height = 20,
+  color = '#B0B8C1',
+}) => (
+  <Svg width={width} height={height} viewBox="13.5 1 16 15.5" fill="none">
+    <Path
+      d="M16.4768 12.455V8.3455C16.4768 8.1452 16.5479 7.97397 16.69 7.83182C16.8322 7.68966 17.0034 7.61859 17.2037 7.61859C17.404 7.61859 17.5752 7.68966 17.7174 7.83182C17.8595 7.97397 17.9306 8.1452 17.9306 8.3455V12.455C17.9306 12.6553 17.8595 12.8265 17.7174 12.9687C17.5752 13.1108 17.404 13.1819 17.2037 13.1819C17.0034 13.1819 16.8322 13.1108 16.69 12.9687C16.5479 12.8265 16.4768 12.6553 16.4768 12.455ZM20.9933 12.455V8.3455C20.9933 8.1452 21.0644 7.97397 21.2066 7.83182C21.3487 7.68966 21.5199 7.61859 21.7202 7.61859C21.9206 7.61859 22.0918 7.68966 22.2339 7.83182C22.3761 7.97397 22.4472 8.1452 22.4472 8.3455V12.455C22.4472 12.6553 22.3761 12.8265 22.2339 12.9687C22.0918 13.1108 21.9206 13.1819 21.7202 13.1819C21.5199 13.1819 21.3487 13.1108 21.2066 12.9687C21.0644 12.8265 20.9933 12.6553 20.9933 12.455ZM14.9164 16.0895C14.7161 16.0895 14.5448 16.0184 14.4027 15.8763C14.2605 15.7341 14.1895 15.5629 14.1895 15.3626C14.1895 15.1623 14.2605 14.9911 14.4027 14.8489C14.5448 14.7068 14.7161 14.6357 14.9164 14.6357H28.5047C28.7051 14.6357 28.8763 14.7068 29.0184 14.8489C29.1606 14.9911 29.2317 15.1623 29.2317 15.3626C29.2317 15.5629 29.1606 15.7341 29.0184 15.8763C28.8763 16.0184 28.7051 16.0895 28.5047 16.0895H14.9164ZM25.4905 12.455V8.3455C25.4905 8.1452 25.5616 7.97397 25.7037 7.83182C25.8459 7.68966 26.0171 7.61859 26.2174 7.61859C26.4177 7.61859 26.5889 7.68966 26.7311 7.83182C26.8732 7.97397 26.9443 8.1452 26.9443 8.3455V12.455C26.9443 12.6553 26.8732 12.8265 26.7311 12.9687C26.5889 13.1108 26.4177 13.1819 26.2174 13.1819C26.0171 13.1819 25.8459 13.1108 25.7037 12.9687C25.5616 12.8265 25.4905 12.6553 25.4905 12.455ZM28.5144 6.16477H14.8291C14.6482 6.16477 14.4964 6.10338 14.3736 5.98062C14.2508 5.85785 14.1895 5.70601 14.1895 5.52509V5.12771C14.1895 4.99848 14.2218 4.88541 14.2864 4.78848C14.351 4.69156 14.4382 4.61403 14.5481 4.55587L21.0612 1.309C21.2679 1.20562 21.4844 1.15393 21.7106 1.15393C21.9367 1.15393 22.1532 1.20562 22.3599 1.309L28.8343 4.53649C28.9635 4.6011 29.062 4.68995 29.1299 4.80302C29.1977 4.9161 29.2317 5.04048 29.2317 5.17617V5.44755C29.2317 5.64785 29.1622 5.81747 29.0233 5.95639C28.8844 6.09531 28.7147 6.16477 28.5144 6.16477ZM17.446 4.71095H25.9751L21.7106 2.61744L17.446 4.71095Z"
+      fill={color}
+    />
+  </Svg>
+);
+
+export const TabChatsIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 20,
+  height = 20,
+  color = '#B0B8C1',
+}) => (
+  <Svg width={width} height={height} viewBox="5.5 6.5 19 15" fill="none">
+    <Path
+      d="M21.75 7H8.25C7.61719 7.02431 7.08984 7.25521 6.66797 7.69271C6.24609 8.13021 6.02344 8.67708 6 9.33333V18.6667C6.02344 19.3229 6.24609 19.8698 6.66797 20.3073C7.08984 20.7448 7.61719 20.9757 8.25 21H21.75C22.3828 20.9757 22.9102 20.7448 23.332 20.3073C23.7539 19.8698 23.9766 19.3229 24 18.6667V9.33333C23.9766 8.67708 23.7539 8.13021 23.332 7.69271C22.9102 7.25521 22.3828 7.02431 21.75 7ZM8.25 8.75H21.75C22.1016 8.77431 22.2891 8.96875 22.3125 9.33333V10.1354L16.4414 15.1667C16.0195 15.5312 15.5391 15.7135 15 15.7135C14.4609 15.7135 13.9805 15.5312 13.5586 15.1667L7.6875 10.1354V9.33333C7.71094 8.96875 7.89844 8.77431 8.25 8.75ZM21.75 19.25H8.25C7.89844 19.2257 7.71094 19.0312 7.6875 18.6667V12.4323L12.4688 16.5521C13.2188 17.184 14.0625 17.5 15 17.5C15.9375 17.5 16.7812 17.184 17.5312 16.5521L22.3125 12.4323V18.6667C22.2891 19.0312 22.1016 19.2257 21.75 19.25Z"
+      fill={color}
+    />
+  </Svg>
+);
+
+export const StorefrontIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 12,
+  height = 12,
+  color = '#FFFFFF',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M3 9l1-5h16l1 5M3 9v2a3 3 0 006 0V9M9 9v2a3 3 0 006 0V9M15 9v2a3 3 0 006 0V9M4 14v7h16v-7M9 21v-5h6v5"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+export const GlobeIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 16,
+  height = 16,
+  color = '#DC2626',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Circle cx="12" cy="12" r="10" stroke={color} strokeWidth={2} />
+    <Path
+      d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+/**
+ * Pulse / Dashboard Activity SVG Icon
+ */
+export const PulseActivityIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 18,
+  height = 18,
+  color = '#64748B',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M3 12h4l3-8 4 16 3-8h4"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+/**
+ * Stacked Coins / Database SVG Icon for My Account
+ */
+export const CoinsStackIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 18,
+  height = 18,
+  color = '#64748B',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M12 2C6.48 2 2 3.34 2 5v14c0 1.66 4.48 3 10 3s10-1.34 10-3V5c0-1.66-4.48-3-10-3z"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M2 12c0 1.66 4.48 3 10 3s10-1.34 10-3M2 7c0 1.66 4.48 3 10 3s10-1.34 10-3"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+/**
+ * Crossed Arrows Exchange Icon for Load Request
+ */
+export const CrossedArrowsIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 18,
+  height = 18,
+  color = '#64748B',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+/**
+ * Verified Badge / Checkmark SVG Icon for Drawer Items
+ */
+export const VerifiedBadgeIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 18,
+  height = 18,
+  color = '#64748B',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M12 2l2.4 2.4 3.4-.4 1.4 3.1 3.1 1.4-.4 3.4 2.4 2.4-2.4 2.4.4 3.4-3.1 1.4-1.4 3.1-3.4-.4L12 22l-2.4-2.4-3.4.4-1.4-3.1-3.1-1.4.4-3.4L-0.3 12l2.4-2.4-.4-3.4 3.1-1.4 1.4-3.1 3.4.4L12 2z"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M9 12l2 2 4-4"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+/**
+ * Simple Checkmark Circle Icon for Driver Request
+ */
+export const CheckCircleOutlineIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 18,
+  height = 18,
+  color = '#64748B',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Circle cx="12" cy="12" r="9" stroke={color} strokeWidth={2} />
+    <Path
+      d="M8.5 12.5l2.5 2.5 5-5"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+/**
+ * Directional Arrow / Pointer Icon for Origin Pin
+ */
+export const NavigationPointerIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 14,
+  height = 14,
+  color = '#0F172A',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M3 3l7 18 3-7 7-3L3 3z"
+      fill={color}
+      stroke={color}
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+/**
+ * Layout / Sidebar Toggle Icon for Breadcrumb
+ */
+export const SidebarLayoutIcon: React.FC<{ width?: number | string; height?: number | string; color?: string }> = ({
+  width = 18,
+  height = 18,
+  color = '#1E293B',
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Rect x="3" y="3" width="18" height="18" rx="2" stroke={color} strokeWidth={2} />
+    <Path d="M9 3v18" stroke={color} strokeWidth={2} />
+  </Svg>
+);
+
 export default Svgs;
+
+
 
 

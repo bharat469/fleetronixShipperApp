@@ -27,6 +27,7 @@ import {
   mvs,
   rf,
   Radius,
+  formatErrorMessage,
 } from '../../helpers';
 import { BeforeAuthNavigationProp } from '../../navigation/types';
 import { useAppDispatch, useAppSelector, store } from '../../store';
@@ -124,10 +125,10 @@ export const SignUpScreen: React.FC = () => {
           setTimeout(() => setResendStatus(null), 3000);
         },
         onError: (error) => {
-          const backendMessage =
-            error?.message ||
-            (error as any)?.response?.data?.message ||
-            'Failed to resend OTP. Please try again.';
+          const backendMessage = formatErrorMessage(
+            error,
+            'Failed to resend OTP. Please try again.'
+          );
           setErrorMessage(backendMessage);
           setIsErrorSheetVisible(true);
         },
@@ -204,11 +205,10 @@ export const SignUpScreen: React.FC = () => {
           setStep(3);
         },
         onError: (error) => {
-          const backendMessage =
-            error?.message ||
-            (error as any)?.response?.data?.message ||
-            (error as any)?.response?.data?.error ||
-            'Failed to send OTP. Please check details and try again.';
+          const backendMessage = formatErrorMessage(
+            error,
+            'Failed to send OTP. Please check details and try again.'
+          );
 
           setErrorMessage(backendMessage);
           setIsErrorSheetVisible(true);
@@ -258,11 +258,10 @@ export const SignUpScreen: React.FC = () => {
       },
       onError: (error) => {
         dispatch(setOtpVerified(false));
-        const backendMessage =
-          error?.message ||
-          (error as any)?.response?.data?.message ||
-          (error as any)?.response?.data?.error ||
-          'Signup failed. Please check your details and try again.';
+        const backendMessage = formatErrorMessage(
+          error,
+          'Signup failed. Please check your details and try again.'
+        );
 
         setErrorMessage(backendMessage);
         setIsErrorSheetVisible(true);
@@ -296,7 +295,11 @@ export const SignUpScreen: React.FC = () => {
               {/* Top Navigation Bar & Fleetronix Logo */}
               <View style={styles.topSection}>
                 <View style={styles.logoWrapper}>
-                  <SvgImage source={Svgs.logo} width={ms(135)} height={mvs(34)} />
+                  <SvgImage
+                    source={selectedType === 'shipper' ? Svgs.logoShipper : Svgs.logoTransporter}
+                    width={ms(135)}
+                    height={mvs(34)}
+                  />
                 </View>
 
                 {/* Page Title */}

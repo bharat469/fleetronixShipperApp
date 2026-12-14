@@ -23,6 +23,15 @@ export const dashboardApi = {
     );
     return response.data;
   },
+
+  /**
+   * Fetch Transporter Dashboard data from /loads/dashboard/transporter endpoint.
+   * Specifically for TRANSPORTER persona.
+   */
+  async getTransporterDashboard(): Promise<any> {
+    const response = await axiosClient.get('/loads/dashboard_transporter');
+    return response.data;
+  },
 };
 
 export default dashboardApi;

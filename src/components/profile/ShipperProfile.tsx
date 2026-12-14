@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -19,30 +19,38 @@ import LegalFinancialSection from './LegalFinancialSection';
 import ComplianceSection, { ComplianceDocType, PickedFileInfo } from './ComplianceSection';
 import { useUserProfileQuery } from '../../hooks/user/useUserProfileQuery';
 import { useUpdateUserProfileMutation } from '../../hooks/user/useUpdateUserProfileMutation';
+import { useIndustryTypes, useBusinessTypes, useStates } from '../../hooks/master/useCompanyMasters';
+import SelectionPickerModal from '../common/SelectionPickerModal';
+import { UserProfile } from '../../api/types/user';
 import { ErrorBottomSheet } from '../ErrorBottomSheet';
 import ImagePickerBottomSheet from '../ImagePickerBottomSheet';
 import { openCamera, openGallery, openDocumentPicker } from '../../helpers/imagePickerHelper';
 
-const createBlobFile = async (file: PickedFileInfo, fallbackName: string) => {
+// React Native FormData only sends file parts shaped { uri, name, type }; a Blob part is
+// rejected on Android ("Unrecognized FormData part") and surfaces as axios "Network Error".
+const createBlobFile = (file: PickedFileInfo, fallbackName: string) => {
   const fileName = file.name || fallbackName;
   const isPdf = fileName.toLowerCase().endsWith('.pdf') || file.type?.includes('pdf');
   const mimeType = file.type || (isPdf ? 'application/pdf' : 'image/jpeg');
-
-  try {
-    const res = await fetch(file.uri);
-    const blob = await res.blob();
-    if (blob) {
-      (blob as any).name = fileName;
-      return blob;
-    }
-  } catch (e) {
-    // fallback to RN file object
-  }
 
   return {
     uri: Platform.OS === 'android' ? file.uri : file.uri.replace('file://', ''),
     name: fileName,
     type: mimeType,
+  };
+};
+
+/** Saved master IDs for Industry Type, Business Type and Operating States */
+const getSavedMasterIds = (profile?: UserProfile) => {
+  const company: any = profile?.company_info || {};
+  const states = company.operating_states || profile?.operating_states;
+  const stateIdsFromObjects = Array.isArray(states)
+    ? states.map((st: any) => (typeof st === 'object' ? st?.id : undefined)).filter(Boolean)
+    : [];
+  return {
+    industryTypeId: String(company.industry_type_id || (profile as any)?.industry_type_id || ''),
+    businessTypeId: String(company.business_type_id || (profile as any)?.business_type_id || ''),
+    stateIds: (company.operating_state_ids || (profile as any)?.operating_state_ids || stateIdsFromObjects) as string[],
   };
 };
 
@@ -67,6 +75,35 @@ export const ShipperProfile: React.FC = () => {
   const [operatingStates, setOperatingStates] = useState('');
   const [shippingVolume, setShippingVolume] = useState('');
   const [primaryGoods, setPrimaryGoods] = useState('');
+
+  // Master-data selections (the API saves IDs, not names)
+  const [industryTypeId, setIndustryTypeId] = useState('');
+  const [businessTypeId, setBusinessTypeId] = useState('');
+  const [stateIds, setStateIds] = useState<string[]>([]);
+  const [openPicker, setOpenPicker] = useState<'industry' | 'business' | 'states' | null>(null);
+
+  const { data: industryTypes = [], isLoading: isIndustryLoading } = useIndustryTypes();
+  const { data: businessTypes = [], isLoading: isBusinessLoading } = useBusinessTypes();
+  const { data: masterStates = [], isLoading: isStatesLoading } = useStates();
+
+  const resetMasterIds = (source?: UserProfile) => {
+    const ids = getSavedMasterIds(source);
+    setIndustryTypeId(ids.industryTypeId);
+    setBusinessTypeId(ids.businessTypeId);
+    setStateIds(ids.stateIds);
+  };
+
+  // Names shown in Company Info come from the masters; fall back to names on the profile
+  const industryTypeLabel =
+    industryTypes.find((t) => t.id === industryTypeId)?.name || industryType;
+  const businessTypeLabel =
+    businessTypes.find((t) => t.id === businessTypeId)?.name || businessType;
+  const operatingStatesLabel = useMemo(() => {
+    const names = stateIds
+      .map((id) => masterStates.find((st) => st.id === id)?.name)
+      .filter(Boolean);
+    return names.length > 0 ? names.join(', ') : operatingStates;
+  }, [stateIds, masterStates, operatingStates]);
 
   const [gstTaxId, setGstTaxId] = useState('');
   const [cinNumber, setCinNumber] = useState('');
@@ -143,6 +180,7 @@ export const ShipperProfile: React.FC = () => {
       setBankAcc(legal.bank_account_number || profile.bank_account_number || '');
       setIfscCode(legal.ifsc_code || profile.ifsc_code || '');
       setPaymentPref(legal.payment_preference || profile.payment_preference || '');
+      resetMasterIds(profile);
     }
   }, [profile]);
 
@@ -210,6 +248,7 @@ export const ShipperProfile: React.FC = () => {
         setBankAcc(legal.bank_account_number || profile.bank_account_number || '');
         setIfscCode(legal.ifsc_code || profile.ifsc_code || '');
         setPaymentPref(legal.payment_preference || profile.payment_preference || '');
+        resetMasterIds(profile);
       }
       setIsEditing(false);
     } else {
@@ -230,21 +269,6 @@ export const ShipperProfile: React.FC = () => {
         ? profile.estd_year
         : ''
     ).trim();
-    const origIndustryType = String(
-      (origCompany as any).industry_type || profile?.industry_type || (origCompany.industry_type_id ? 'Automobiles' : '')
-    ).trim();
-    const origBusinessType = String(
-      (origCompany as any).business_type || profile?.business_type || (origCompany.business_type_id ? 'Corporate' : '')
-    ).trim();
-
-    const origStatesList = origCompany.operating_states || profile?.operating_states;
-    const origStates = Array.isArray(origStatesList)
-      ? origStatesList
-          .map((s: any) => (typeof s === 'object' && s?.name ? s.name : String(s)))
-          .join(', ')
-          .trim()
-      : '';
-
     const origShippingVolume = String(
       origCompany.annual_shipping_volume != null
         ? origCompany.annual_shipping_volume
@@ -274,17 +298,22 @@ export const ShipperProfile: React.FC = () => {
       changes.estd_year = !isNaN(parsedYear) && estdYear.trim() !== '' ? parsedYear : estdYear.trim();
     }
 
-    if (industryType.trim() !== origIndustryType) {
-      changes.industry_type = industryType.trim();
+    // PATCH /shipper/company-details takes master IDs for these three fields
+    const savedIds = getSavedMasterIds(profile);
+    if (industryTypeId !== savedIds.industryTypeId) {
+      changes.industry_type_id = industryTypeId;
     }
 
-    if (businessType.trim() !== origBusinessType) {
-      changes.business_type = businessType.trim();
+    if (businessTypeId !== savedIds.businessTypeId) {
+      changes.business_type_id = businessTypeId;
     }
 
-    if (operatingStates.trim() !== origStates) {
-      const statesArr = operatingStates.split(',').map((s) => s.trim()).filter(Boolean);
-      changes.operating_states = statesArr;
+    if ([...stateIds].sort().join(',') !== [...savedIds.stateIds].sort().join(',')) {
+      if (stateIds.length === 0) {
+        Alert.alert('Validation Error', 'Please select at least one operating state.');
+        return;
+      }
+      changes.operating_state_ids = stateIds;
     }
 
     if (shippingVolume.trim() !== origShippingVolume) {
@@ -308,8 +337,8 @@ export const ShipperProfile: React.FC = () => {
 
     for (const [key, value] of Object.entries(changes)) {
       if (Array.isArray(value)) {
-        value.forEach((v) => formData.append(`${key}[]`, String(v)));
-        formData.append(key, value.join(', '));
+        // Repeated field per item, e.g. operating_state_ids=<id1>&operating_state_ids=<id2>
+        value.forEach((v) => formData.append(key, String(v)));
       } else {
         formData.append(key, String(value));
       }
@@ -317,17 +346,17 @@ export const ShipperProfile: React.FC = () => {
 
     // Append document blobs
     if (pickedDocs.gst) {
-      const gstBlob = await createBlobFile(pickedDocs.gst, 'gst_document.pdf');
+      const gstBlob = createBlobFile(pickedDocs.gst, 'gst_document.pdf');
       formData.append('gst_document', gstBlob as any);
     }
 
     if (pickedDocs.business_license) {
-      const licenseBlob = await createBlobFile(pickedDocs.business_license, 'business_license.pdf');
+      const licenseBlob = createBlobFile(pickedDocs.business_license, 'business_license.pdf');
       formData.append('business_license', licenseBlob as any);
     }
 
     if (pickedDocs.aadhar) {
-      const aadharBlob = await createBlobFile(pickedDocs.aadhar, 'aadhar_address_proof.png');
+      const aadharBlob = createBlobFile(pickedDocs.aadhar, 'aadhar_address_proof.png');
       formData.append('aadhar_address_proof', aadharBlob as any);
     }
 
@@ -453,6 +482,7 @@ export const ShipperProfile: React.FC = () => {
           onMobileChange={setMobile}
           onEmailChange={setEmail}
           onEditPress={handleEditToggle}
+          readOnly
         />
 
         {/* Company Info Section */}
@@ -462,9 +492,9 @@ export const ShipperProfile: React.FC = () => {
           companyName={companyName}
           brandName={brandName}
           estdYear={estdYear}
-          industryType={industryType}
-          businessType={businessType}
-          operatingStates={operatingStates}
+          industryType={industryTypeLabel}
+          businessType={businessTypeLabel}
+          operatingStates={operatingStatesLabel}
           shippingVolume={shippingVolume}
           primaryGoods={primaryGoods}
           onCompanyNameChange={setCompanyName}
@@ -475,6 +505,48 @@ export const ShipperProfile: React.FC = () => {
           onOperatingStatesChange={setOperatingStates}
           onShippingVolumeChange={setShippingVolume}
           onPrimaryGoodsChange={setPrimaryGoods}
+          onIndustryTypePress={() => setOpenPicker('industry')}
+          onBusinessTypePress={() => setOpenPicker('business')}
+          onOperatingStatesPress={() => setOpenPicker('states')}
+        />
+
+        <SelectionPickerModal
+          visible={openPicker === 'industry'}
+          title="Select Industry Type"
+          items={industryTypes.map((t) => ({ id: t.id, label: t.name }))}
+          selectedId={industryTypeId}
+          isLoading={isIndustryLoading}
+          onSelect={(item) => {
+            setIndustryTypeId(item.id);
+            setOpenPicker(null);
+          }}
+          onClose={() => setOpenPicker(null)}
+        />
+        <SelectionPickerModal
+          visible={openPicker === 'business'}
+          title="Select Business Type"
+          items={businessTypes.map((t) => ({ id: t.id, label: t.name }))}
+          selectedId={businessTypeId}
+          isLoading={isBusinessLoading}
+          onSelect={(item) => {
+            setBusinessTypeId(item.id);
+            setOpenPicker(null);
+          }}
+          onClose={() => setOpenPicker(null)}
+        />
+        <SelectionPickerModal
+          visible={openPicker === 'states'}
+          title="Select Operating States"
+          items={masterStates.map((st) => ({ id: st.id, label: st.name }))}
+          selectedIds={stateIds}
+          isLoading={isStatesLoading}
+          searchPlaceholder="Search states..."
+          onSelect={(item) =>
+            setStateIds((prev) =>
+              prev.includes(item.id) ? prev.filter((id) => id !== item.id) : [...prev, item.id]
+            )
+          }
+          onClose={() => setOpenPicker(null)}
         />
 
         {/* Legal & Financial Section */}

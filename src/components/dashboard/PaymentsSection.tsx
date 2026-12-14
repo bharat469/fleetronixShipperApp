@@ -19,6 +19,8 @@ import {
 interface PaymentsSectionProps {
   paymentSummary?: ShipperPaymentSummaryViewModel;
   isLoading?: boolean;
+  /** Legend label for the settled amount; transporters receive rather than pay */
+  paidLabel?: string;
 }
 
 // Dynamic Donut Chart using React Native SVG
@@ -107,6 +109,7 @@ const PaymentsSkeleton: React.FC = () => (
 export const PaymentsSection: React.FC<PaymentsSectionProps> = ({
   paymentSummary,
   isLoading = false,
+  paidLabel = 'Paid Amount',
 }) => {
   const hasData = Boolean(paymentSummary?.hasPaymentData);
 
@@ -128,11 +131,11 @@ export const PaymentsSection: React.FC<PaymentsSectionProps> = ({
 
             {/* Right Legend & Dynamic Breakdown */}
             <View style={styles.paymentsBreakdown}>
-              {/* Paid Amount */}
+              {/* Paid Amount (shipper) / Received Amount (transporter) */}
               <View style={styles.paymentBreakdownRow}>
                 <View style={styles.legendItem}>
                   <View style={[styles.legendDot, { backgroundColor: '#2563EB' }]} />
-                  <Text style={styles.paymentLegendLabel}>Paid Amount</Text>
+                  <Text style={styles.paymentLegendLabel}>{paidLabel}</Text>
                 </View>
                 <Text style={styles.paymentValueText}>
                   {paymentSummary.formattedReceivedAmount}

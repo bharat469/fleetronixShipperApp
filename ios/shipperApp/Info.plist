@@ -29,12 +29,16 @@
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
-		<false/>
+		<true/>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>We need access to your location to display maps, routes, and live shipment tracking.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>We need access to your location for real-time shipment updates and navigation.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>We need background location access for uninterrupted shipment tracking.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>We need camera access to capture your license or document picture.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

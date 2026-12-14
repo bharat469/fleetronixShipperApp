@@ -324,7 +324,12 @@ export const ComplianceSection: React.FC<ComplianceSectionProps> = ({
   const [isOpeningPdf, setIsOpeningPdf] = useState(false);
 
   const gstStatus = profile?.gst?.status || profile?.gst_document_status;
-  const gstDocUrl = profile?.compliance?.gst_document || profile?.gst_document_url;
+  // Transporters upload the GST slot as carrier_liability_insurance (see TransporterProfile save),
+  // so that is where the latest file is; shippers use gst_document
+  const gstDocUrl =
+    profile?.compliance?.gst_document ||
+    profile?.gst_document_url ||
+    profile?.compliance?.carrier_liability_insurance;
 
   const permitStatus = profile?.permit?.status || profile?.business_license_status;
   const permitDocUrl = profile?.compliance?.business_license || profile?.business_license_url;

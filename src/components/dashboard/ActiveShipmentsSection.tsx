@@ -100,7 +100,7 @@ export const ActiveShipmentsSection: React.FC<ActiveShipmentsSectionProps> = ({
 
           return (
             <TouchableOpacity
-              key={shipment.id || `active-${index}`}
+              key={`${shipment.id || 'active'}-${index}`}
               activeOpacity={0.8}
               onPress={() => onShipmentPress?.(shipment)}
               style={styles.shipmentCardItem}

@@ -374,14 +374,13 @@ export const getShipmentProgress = (
     }
   }
 
-  // Assigned / Accepted stage for Active Shipments:
-  // Give an active initial progress of 25% so active shipments visibly display tracking progress
+  // If current location is null and trip is not started, keep truck in initial state (0 progress)
   return {
-    progress: 0.25,
+    progress: 0,
     stage: 'assigned',
     source: 'status',
     originActive: true,
-    truckActive: true,
+    truckActive: false,
     destinationActive: false,
   };
 };

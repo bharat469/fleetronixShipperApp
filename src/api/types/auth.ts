@@ -32,6 +32,8 @@ export interface AuthSession {
 export interface ApiError {
   message: string;
   statusCode?: number;
+  status?: number;
+  response?: any;
 }
 
 export interface SignupPayload {

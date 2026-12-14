@@ -3,10 +3,19 @@ import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AfterAuthParamList, HomeTabParamList } from './types';
+import { DriverRequestsScreen } from '../screen/afterAuth/DriverRequestsScreen';
 import { HomeScreen } from '../screen/afterAuth/HomeScreen';
 import { ShipperDashboardScreen } from '../screen/afterAuth/ShipperDashboardScreen';
+import { TransporterDashboardScreen } from '../screen/afterAuth/TransporterDashboardScreen';
 import { ShipmentsScreen } from '../screen/afterAuth/ShipmentsScreen';
 import { ProfileScreen } from '../screen/afterAuth/ProfileScreen';
+import { LoadsScreen } from '../screen/afterAuth/LoadsScreen';
+import { LoadChatScreen } from '../screen/afterAuth/LoadChatScreen';
+import { TripAssignmentScreen } from '../screen/afterAuth/TripAssignmentScreen';
+import { ChatsScreen } from '../screen/afterAuth/ChatsScreen';
+import { PaymentsScreen } from '../screen/afterAuth/PaymentsScreen';
+import { useChatUnreadCount } from '../hooks/chat/useLoadsOverview';
+import { useNotificationSocket } from '../hooks/notifications/useNotificationSocket';
 import { Colors, FontFamily, ms, mvs, rf } from '../helpers';
 import useUserProfileQuery from '../hooks/user/useUserProfileQuery';
 import useUserRole from '../hooks/user/useUserRole';
@@ -14,35 +23,82 @@ import useUserRole from '../hooks/user/useUserRole';
 const Tab = createBottomTabNavigator<HomeTabParamList>();
 const Stack = createNativeStackNavigator<AfterAuthParamList>();
 
-import { SearchIcon, LoadsIcon, HomeIcon, TruckIcon, PaymentsIcon, ChatsIcon, UserIcon } from '../helpers';
+import {
+  TabHomeIcon,
+  TabLoadsIcon,
+  TabShipmentIcon,
+  TabPaymentIcon,
+  TabChatsIcon,
+  SearchIcon,
+} from '../helpers';
+import { SearchTransportersScreen } from '../screen/afterAuth/SearchTransportersScreen';
 
-const DummyScreen: React.FC = () => <View style={{ flex: 1, backgroundColor: '#F8F9FB' }} />;
+import { UnreadMessageBadge } from '../components/common/UnreadMessageBadge';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const ChatTabBadge: React.FC = () => {
+  const unreadCount = useChatUnreadCount();
+  return <UnreadMessageBadge count={unreadCount} variant="tab" testID="chat-tab-unread-badge" />;
+};
+
+const TabItem: React.FC<{
+  focused: boolean;
+  label: string;
+  icon: (color: string) => React.ReactNode;
+  badge?: React.ReactNode;
+}> = ({ focused, label, icon, badge }) => {
+  const activeColor = '#DC2626';
+  const inactiveColor = '#64748B';
+  const color = focused ? activeColor : inactiveColor;
+
+  return (
+    <View style={tabStyles.tabItem}>
+      <View style={tabStyles.iconWrapper}>
+        {icon(color)}
+        {badge}
+      </View>
+      <Text
+        numberOfLines={1}
+        style={[tabStyles.tabLabel, focused ? tabStyles.tabLabelActive : tabStyles.tabLabelInactive]}
+      >
+        {label}
+      </Text>
+    </View>
+  );
+};
+
+const getCommonTabScreenOptions = (insets: any) => ({
+  headerShown: false,
+  tabBarShowLabel: false,
+  tabBarStyle: {
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#E2E8F0',
+    height: mvs(56) + Math.max(insets.bottom, 0),
+    paddingTop: mvs(6),
+    paddingBottom: Math.max(insets.bottom, mvs(6)),
+    elevation: 4,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+  },
+  tabBarItemStyle: {
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+    justifyContent: 'center' as const,
+    alignItems: 'center' as const,
+    flex: 1,
+  },
+});
 
 const ShipperTabs: React.FC = () => {
+  const insets = useSafeAreaInsets();
+
   return (
     <Tab.Navigator
       initialRouteName="Dashboard"
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: '#DC2626',
-        tabBarInactiveTintColor: '#64748B',
-        tabBarStyle: {
-          borderTopColor: '#F1F5F9',
-          backgroundColor: '#FFFFFF',
-          height: mvs(64),
-          paddingBottom: mvs(8),
-          paddingTop: mvs(6),
-        },
-        tabBarItemStyle: {
-          paddingHorizontal: 0,
-          marginHorizontal: 0,
-        },
-        tabBarLabelStyle: {
-          fontFamily: FontFamily.medium,
-          fontSize: rf(8.5),
-          marginTop: mvs(2),
-        },
-      }}
+      screenOptions={getCommonTabScreenOptions(insets)}
     >
       <Tab.Screen
         name="Dashboard"
@@ -50,36 +106,40 @@ const ShipperTabs: React.FC = () => {
         options={{
           tabBarLabel: 'Home',
           tabBarIcon: ({ focused }) => (
-            <View
-              style={
-                focused
-                  ? {
-                      width: ms(28),
-                      height: ms(28),
-                      borderRadius: ms(14),
-                      backgroundColor: '#DC2626',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }
-                  : {
-                      width: ms(28),
-                      height: ms(28),
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }
-              }
-            >
-              <HomeIcon width={ms(16)} height={mvs(16)} color={focused ? '#FFFFFF' : '#64748B'} />
-            </View>
+            <TabItem
+              focused={focused}
+              label="Home"
+              icon={(color) => <TabHomeIcon width={ms(20)} height={mvs(20)} color={color} />}
+            />
           ),
         }}
       />
       <Tab.Screen
         name="Loads"
-        component={ShipmentsScreen}
+        component={LoadsScreen}
         options={{
           tabBarLabel: 'Loads',
-          tabBarIcon: ({ color }) => <LoadsIcon width={ms(18)} height={mvs(18)} color={color} />,
+          tabBarIcon: ({ focused }) => (
+            <TabItem
+              focused={focused}
+              label="Loads"
+              icon={(color) => <TabLoadsIcon width={ms(20)} height={mvs(20)} color={color} />}
+            />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Search"
+        component={SearchTransportersScreen}
+        options={{
+          tabBarLabel: 'Search',
+          tabBarIcon: ({ focused }) => (
+            <TabItem
+              focused={focused}
+              label="Search"
+              icon={(color) => <SearchIcon width={ms(20)} height={mvs(20)} color={color} />}
+            />
+          ),
         }}
       />
       <Tab.Screen
@@ -87,154 +147,283 @@ const ShipperTabs: React.FC = () => {
         component={ShipmentsScreen}
         options={{
           tabBarLabel: 'Shipments',
-          tabBarIcon: ({ color }) => <TruckIcon width={ms(18)} height={mvs(18)} color={color} />,
-        }}
-      />
-      <Tab.Screen
-        name="Payments"
-        component={DummyScreen}
-        options={{
-          tabBarLabel: 'Payments',
-          tabBarIcon: ({ color }) => <PaymentsIcon width={ms(18)} height={mvs(18)} color={color} />,
-        }}
-      />
-      <Tab.Screen
-        name="Chats"
-        component={DummyScreen}
-        options={{
-          tabBarLabel: 'Chats',
-          tabBarIcon: ({ color }) => (
-            <View style={{ position: 'relative' }}>
-              <ChatsIcon width={ms(18)} height={mvs(18)} color={color} />
-              <View
-                style={{
-                  position: 'absolute',
-                  top: mvs(-3),
-                  right: ms(-6),
-                  width: ms(14),
-                  height: ms(14),
-                  borderRadius: ms(7),
-                  backgroundColor: '#DC2626',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              >
-                <Text style={{ fontFamily: FontFamily.bold, fontSize: rf(8.5), color: '#FFFFFF' }}>2</Text>
-              </View>
-            </View>
+          tabBarIcon: ({ focused }) => (
+            <TabItem
+              focused={focused}
+              label="Shipments"
+              icon={(color) => <TabShipmentIcon width={ms(22)} height={mvs(18)} color={color} />}
+            />
           ),
         }}
       />
       <Tab.Screen
-        name="Profile"
-        component={ProfileScreen}
+        name="Payments"
+        component={PaymentsScreen}
         options={{
-          tabBarLabel: 'Profile',
-          tabBarIcon: ({ color }) => <UserIcon width={ms(18)} height={mvs(18)} color={color} />,
+          tabBarLabel: 'Payments',
+          tabBarIcon: ({ focused }) => (
+            <TabItem
+              focused={focused}
+              label="Payments"
+              icon={(color) => <TabPaymentIcon width={ms(20)} height={mvs(20)} color={color} />}
+            />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Chats"
+        component={ChatsScreen}
+        options={{
+          tabBarLabel: 'Chats',
+          tabBarIcon: ({ focused }) => (
+            <TabItem
+              focused={focused}
+              label="Chats"
+              icon={(color) => <TabChatsIcon width={ms(20)} height={mvs(18)} color={color} />}
+              badge={<ChatTabBadge />}
+            />
+          ),
         }}
       />
     </Tab.Navigator>
   );
 };
+
+import { TransporterLoadsScreen } from '../screen/afterAuth/TransporterLoadsScreen';
 
 const TransporterTabs: React.FC = () => {
+  const insets = useSafeAreaInsets();
+
   return (
     <Tab.Navigator
       initialRouteName="Dashboard"
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: Colors.primary.main,
-        tabBarInactiveTintColor: Colors.text.secondary,
-        tabBarStyle: {
-          borderTopColor: Colors.border.primary,
-          backgroundColor: '#FFFFFF',
-          height: mvs(60),
-          paddingBottom: mvs(8),
-          paddingTop: mvs(8),
-        },
-        tabBarLabelStyle: {
-          fontFamily: FontFamily.bold,
-          fontSize: rf(12),
-        },
-      }}
+      screenOptions={getCommonTabScreenOptions(insets)}
     >
       <Tab.Screen
         name="Dashboard"
-        component={HomeScreen}
+        component={TransporterDashboardScreen}
         options={{
-          tabBarLabel: 'Transporter Dashboard',
-          tabBarIcon: ({ color }) => <HomeIcon width={ms(18)} height={mvs(18)} color={color} />,
+          tabBarLabel: 'Home',
+          tabBarIcon: ({ focused }) => (
+            <TabItem
+              focused={focused}
+              label="Home"
+              icon={(color) => <TabHomeIcon width={ms(20)} height={mvs(20)} color={color} />}
+            />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Loads"
+        component={TransporterLoadsScreen}
+        options={{
+          tabBarLabel: 'Loads',
+          tabBarIcon: ({ focused }) => (
+            <TabItem
+              focused={focused}
+              label="Loads"
+              icon={(color) => <TabLoadsIcon width={ms(20)} height={mvs(20)} color={color} />}
+            />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Search"
+        component={SearchDriversScreen}
+        options={{
+          tabBarLabel: 'Search',
+          tabBarIcon: ({ focused }) => (
+            <TabItem
+              focused={focused}
+              label="Search"
+              icon={(color) => <SearchIcon width={ms(20)} height={mvs(20)} color={color} />}
+            />
+          ),
         }}
       />
       <Tab.Screen
         name="Shipments"
         component={ShipmentsScreen}
         options={{
-          tabBarLabel: 'Fleet Loads',
-          tabBarIcon: ({ color }) => <TruckIcon width={ms(18)} height={mvs(18)} color={color} />,
+          tabBarLabel: 'Shipments',
+          tabBarIcon: ({ focused }) => (
+            <TabItem
+              focused={focused}
+              label="Shipments"
+              icon={(color) => <TabShipmentIcon width={ms(22)} height={mvs(18)} color={color} />}
+            />
+          ),
         }}
       />
       <Tab.Screen
-        name="Profile"
-        component={ProfileScreen}
+        name="Payments"
+        component={PaymentsScreen}
         options={{
-          tabBarLabel: 'Fleet Profile',
-          tabBarIcon: ({ color }) => <UserIcon width={ms(18)} height={mvs(18)} color={color} />,
+          tabBarLabel: 'Payments',
+          tabBarIcon: ({ focused }) => (
+            <TabItem
+              focused={focused}
+              label="Payments"
+              icon={(color) => <TabPaymentIcon width={ms(20)} height={mvs(20)} color={color} />}
+            />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Chats"
+        component={ChatsScreen}
+        options={{
+          tabBarLabel: 'Chats',
+          tabBarIcon: ({ focused }) => (
+            <TabItem
+              focused={focused}
+              label="Chats"
+              icon={(color) => <TabChatsIcon width={ms(20)} height={mvs(18)} color={color} />}
+              badge={<ChatTabBadge />}
+            />
+          ),
         }}
       />
     </Tab.Navigator>
   );
 };
 
+const tabStyles = StyleSheet.create({
+  tabItem: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: mvs(2),
+    width: '100%',
+  },
+  iconWrapper: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: mvs(22),
+  },
+  tabLabel: {
+    fontSize: rf(10.5),
+    marginTop: mvs(3),
+    includeFontPadding: false,
+    textAlign: 'center',
+  },
+  tabLabelActive: {
+    fontFamily: FontFamily.bold,
+    color: '#DC2626',
+  },
+  tabLabelInactive: {
+    fontFamily: FontFamily.medium,
+    color: '#64748B',
+  },
+  chatBadge: {
+    position: 'absolute',
+    top: mvs(-4),
+    right: ms(-9),
+    minWidth: ms(16),
+    height: ms(16),
+    borderRadius: ms(8),
+    paddingHorizontal: ms(2),
+    backgroundColor: '#DC2626',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 10,
+  },
+  chatBadgeText: {
+    fontFamily: FontFamily.bold,
+    fontSize: rf(8),
+    color: '#FFFFFF',
+    textAlign: 'center',
+    includeFontPadding: false,
+  },
+});
+
 const FallbackTabs: React.FC = () => {
+  const insets = useSafeAreaInsets();
+
   return (
     <Tab.Navigator
       initialRouteName="Dashboard"
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: Colors.primary.main,
-        tabBarInactiveTintColor: Colors.text.secondary,
-        tabBarStyle: {
-          borderTopColor: Colors.border.primary,
-          backgroundColor: '#FFFFFF',
-          height: mvs(60),
-          paddingBottom: mvs(8),
-          paddingTop: mvs(8),
-        },
-        tabBarLabelStyle: {
-          fontFamily: FontFamily.bold,
-          fontSize: rf(12),
-        },
-      }}
+      screenOptions={getCommonTabScreenOptions(insets)}
     >
       <Tab.Screen
         name="Dashboard"
         component={HomeScreen}
         options={{
-          tabBarIcon: ({ color }) => <HomeIcon width={ms(18)} height={mvs(18)} color={color} />,
+          tabBarLabel: 'Home',
+          tabBarIcon: ({ focused }) => (
+            <TabItem
+              focused={focused}
+              label="Home"
+              icon={(color) => <TabHomeIcon width={ms(20)} height={mvs(20)} color={color} />}
+            />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Search"
+        component={SearchTransportersScreen}
+        options={{
+          tabBarLabel: 'Search',
+          tabBarIcon: ({ focused }) => (
+            <TabItem
+              focused={focused}
+              label="Search"
+              icon={(color) => <SearchIcon width={ms(20)} height={mvs(20)} color={color} />}
+            />
+          ),
         }}
       />
       <Tab.Screen
         name="Shipments"
         component={ShipmentsScreen}
         options={{
-          tabBarIcon: ({ color }) => <TruckIcon width={ms(18)} height={mvs(18)} color={color} />,
+          tabBarLabel: 'Shipments',
+          tabBarIcon: ({ focused }) => (
+            <TabItem
+              focused={focused}
+              label="Shipments"
+              icon={(color) => <TabShipmentIcon width={ms(22)} height={mvs(18)} color={color} />}
+            />
+          ),
         }}
       />
       <Tab.Screen
-        name="Profile"
-        component={ProfileScreen}
+        name="Chats"
+        component={ChatsScreen}
         options={{
-          tabBarIcon: ({ color }) => <UserIcon width={ms(18)} height={mvs(18)} color={color} />,
+          tabBarLabel: 'Chats',
+          tabBarIcon: ({ focused }) => (
+            <TabItem
+              focused={focused}
+              label="Chats"
+              icon={(color) => <TabChatsIcon width={ms(20)} height={mvs(18)} color={color} />}
+              badge={<ChatTabBadge />}
+            />
+          ),
         }}
       />
     </Tab.Navigator>
   );
 };
+
+import { ShipmentTrackingScreen } from '../screen/afterAuth/ShipmentTrackingScreen';
+import { TransporterFeedbackScreen } from '../screen/afterAuth/TransporterFeedbackScreen';
+import { HandoverScreen } from '../screen/afterAuth/HandoverScreen';
+import { AddPaymentScreen } from '../screen/afterAuth/AddPaymentScreen';
+import { FreightAgreementScreen } from '../screen/afterAuth/FreightAgreementScreen';
+import { SearchDriversScreen } from '../screen/afterAuth/SearchDriversScreen';
+import { IndependentTripScreen } from '../screen/afterAuth/IndependentTripScreen';
+import { NotificationsScreen } from '../screen/afterAuth/NotificationsScreen';
+
+import { TransporterDrawerProvider } from '../components/navigation/TransporterDrawerContext';
+import { TransporterDrawerModal } from '../components/navigation/TransporterDrawerModal';
 
 export const AfterAuthNavigator: React.FC = () => {
   const { isLoading } = useUserProfileQuery();
   const role = useUserRole();
+
+  // Global real-time socket listener for notifications, messages, and unread counts
+  useNotificationSocket();
 
   if (isLoading) {
     return (
@@ -247,11 +436,36 @@ export const AfterAuthNavigator: React.FC = () => {
 
   const Component = role === 'shipper' ? ShipperTabs : role === 'transporter' ? TransporterTabs : FallbackTabs;
 
-  return (
+  const content = (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="HomeTabs" component={Component} />
+      {/* Reached via "View Profile" in the header sheet; shippers resolve to their Profile tab first */}
+      <Stack.Screen name="Profile" component={ProfileScreen} />
+      <Stack.Screen name="LoadChat" component={LoadChatScreen} />
+      <Stack.Screen name="TripAssignment" component={TripAssignmentScreen} />
+      <Stack.Screen name="ShipmentTracking" component={ShipmentTrackingScreen} />
+      <Stack.Screen name="Feedback" component={TransporterFeedbackScreen} />
+      <Stack.Screen name="Handover" component={HandoverScreen} />
+      <Stack.Screen name="AddPayment" component={AddPaymentScreen} />
+      <Stack.Screen name="FreightAgreement" component={FreightAgreementScreen} />
+      <Stack.Screen name="SearchDrivers" component={SearchDriversScreen} />
+      <Stack.Screen name="SearchTransporters" component={SearchTransportersScreen} />
+      <Stack.Screen name="Notifications" component={NotificationsScreen} />
+      <Stack.Screen name="DriverRequests" component={DriverRequestsScreen} />
+      <Stack.Screen name="IndependentTrip" component={IndependentTripScreen} />
     </Stack.Navigator>
   );
+
+  if (role === 'transporter') {
+    return (
+      <TransporterDrawerProvider>
+        {content}
+        <TransporterDrawerModal />
+      </TransporterDrawerProvider>
+    );
+  }
+
+  return content;
 };
 
 export default AfterAuthNavigator;

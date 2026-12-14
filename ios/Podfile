@@ -11,6 +11,9 @@ prepare_react_native_project!
 setup_permissions([
   'Camera',
   'PhotoLibrary',
+  'LocationAccuracy',
+  'LocationAlways',
+  'LocationWhenInUse',
 ])
 
 linkage = ENV['USE_FRAMEWORKS']

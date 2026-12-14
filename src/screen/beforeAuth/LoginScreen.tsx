@@ -15,16 +15,18 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-import { FontFamily, SvgImage, Svgs, ms, mvs, rf, Radius } from '../../helpers';
+import { Colors, FontFamily, SvgImage, Svgs, ms, mvs, rf, Radius, EyeIcon, EyeOffIcon } from '../../helpers';
 import { BeforeAuthNavigationProp } from '../../navigation/types';
 import { useSignIn } from '../../hooks/auth/useSignIn';
+import RoleLogo from '../../components/RoleLogo';
 
 export const LoginScreen: React.FC = () => {
   const navigation = useNavigation<BeforeAuthNavigationProp>();
   const { mutate: signIn, isPending, error } = useSignIn();
 
-  const [email, setEmail] = useState('prashant@example.com');
-  const [password, setPassword] = useState('SecurePass@123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isEmailFocused, setIsEmailFocused] = useState(true);
   const [isPasswordFocused, setIsPasswordFocused] = useState(false);
 
@@ -64,7 +66,7 @@ export const LoginScreen: React.FC = () => {
             <View style={styles.topFormSection}>
               {/* Fleetronix Logo */}
               <View style={styles.logoWrapper}>
-                <SvgImage source={Svgs.logo} width={ms(135)} height={mvs(34)} />
+                <RoleLogo width={ms(135)} height={mvs(34)} />
               </View>
 
               {/* Title */}
@@ -96,19 +98,39 @@ export const LoginScreen: React.FC = () => {
                 <View
                   style={[
                     styles.inputWrapper,
+                    styles.passwordInputWrapper,
                     isPasswordFocused ? styles.inputFocused : styles.inputUnfocused,
                   ]}
                 >
                   <TextInput
-                    style={styles.textInput}
+                    style={[styles.textInput, styles.passwordTextInput]}
                     value={password}
                     onChangeText={setPassword}
                     placeholder="Password"
                     placeholderTextColor="#B8B8B8"
-                    secureTextEntry
+                    secureTextEntry={!isPasswordVisible}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    textContentType="password"
                     onFocus={() => setIsPasswordFocused(true)}
                     onBlur={() => setIsPasswordFocused(false)}
                   />
+                  <TouchableOpacity
+                    style={styles.eyeButton}
+                    onPress={() => setIsPasswordVisible((prev) => !prev)}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
+                    accessibilityHint="Toggles password visibility"
+                    hitSlop={{ top: ms(10), bottom: ms(10), left: ms(10), right: ms(10) }}
+                    testID="password-visibility-toggle"
+                  >
+                    {isPasswordVisible ? (
+                      <EyeIcon width={ms(20)} height={mvs(20)} color={isPasswordFocused ? '#32383E' : '#9E9E9E'} />
+                    ) : (
+                      <EyeOffIcon width={ms(20)} height={mvs(20)} color={isPasswordFocused ? '#32383E' : '#9E9E9E'} />
+                    )}
+                  </TouchableOpacity>
                 </View>
 
                 {/* Normalized API Error Message Banner */}
@@ -220,7 +242,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: FontFamily.bold,
     fontSize: rf(24),
-    color: '#E57C82',
+    color: Colors.primary.main,
     textAlign: 'center',
     marginBottom: mvs(24),
   },
@@ -236,6 +258,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: ms(16),
   },
+  passwordInputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingRight: ms(12),
+  },
   inputUnfocused: {
     borderWidth: 1,
     borderColor: 'rgba(215, 185, 188, 0.4)',
@@ -250,6 +277,16 @@ const styles = StyleSheet.create({
     color: '#202020',
     paddingVertical: 0,
     height: '100%',
+  },
+  passwordTextInput: {
+    flex: 1,
+    paddingRight: ms(8),
+  },
+  eyeButton: {
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: ms(4),
   },
   errorBanner: {
     backgroundColor: '#FDE8E9',

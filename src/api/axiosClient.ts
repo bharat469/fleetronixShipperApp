@@ -1,6 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { store, getActiveToken, getActiveRefreshToken } from '../store';
-import { clearSession, updateTokens } from '../store/slices/authSlice';
+import { clearSession, updateTokens, updateUser } from '../store/slices/authSlice';
 import { authStorage } from '../services/authStorage';
 import { ApiError } from './types/auth';
 import ENV from '../config/env';
@@ -52,20 +52,65 @@ const processQueue = (error: any, token: string | null = null) => {
 };
 
 /**
+ * Checks if request data is FormData across React Native and Web environments.
+ */
+const isFormData = (data: any): boolean => {
+  if (!data) return false;
+  if (typeof FormData !== 'undefined' && data instanceof FormData) return true;
+  if (
+    typeof data === 'object' &&
+    (Array.isArray(data._parts) ||
+      data._parts !== undefined ||
+      data.constructor?.name === 'FormData' ||
+      (typeof data.toString === 'function' && data.toString() === '[object FormData]'))
+  ) {
+    return true;
+  }
+  return false;
+};
+
+/**
  * Request Interceptor:
  * Automatically attaches Authorization header from in-memory Redux store.
+ * For multipart FormData, strips explicit Content-Type to allow runtime to add boundary parameter.
  * SECURITY: Never logs tokens or sensitive headers.
  */
 axiosClient.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    const token = getActiveToken();
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
+  async (config: InternalAxiosRequestConfig) => {
+    let token = getActiveToken();
+
+    // Fallback: If in-memory token is empty (e.g. before Redux bootstrap completes or after reload), check storage
+    if (!token) {
+      try {
+        const session = await authStorage.getAuthSession();
+        if (session?.token) {
+          token = session.token;
+          store.dispatch(
+            updateTokens({
+              token: session.token,
+              refreshToken: session.refreshToken || null,
+            })
+          );
+          if (session.user) {
+            store.dispatch(updateUser(session.user));
+          }
+        }
+      } catch {
+        // Storage read fallback failed
+      }
     }
-    // If payload is FormData in React Native, ensure multipart/form-data content type
-    if (config.data && typeof FormData !== 'undefined' && config.data instanceof FormData) {
+
+    if (token && config.headers) {
+      const cleanToken = token.replace(/^Bearer\s+/i, '').trim();
+      config.headers.Authorization = `Bearer ${cleanToken}`;
+    }
+    
+    // For FormData payloads, remove explicit Content-Type so Axios/React Native creates multipart/form-data; boundary=...
+    if (isFormData(config.data)) {
       if (config.headers) {
-        config.headers['Content-Type'] = 'multipart/form-data';
+        delete config.headers['Content-Type'];
+        delete config.headers['content-type'];
+        delete (config.headers as any)['Content-type'];
       }
     }
     return config;
@@ -87,10 +132,22 @@ axiosClient.interceptors.response.use(
     if (statusCode === 401 && originalRequest && !originalRequest._retry) {
       const requestUrl = originalRequest.url || '';
 
-      // Do NOT attempt refresh if the failed request was the refresh endpoint itself
-      if (requestUrl.includes('/auth/refresh')) {
-        store.dispatch(clearSession());
-        await authStorage.clearAuthSession();
+      // Do NOT attempt refresh if the failed request was an auth endpoint
+      if (
+        requestUrl.includes('/auth/refresh') ||
+        requestUrl.includes('/auth/signin') ||
+        requestUrl.includes('/auth/signup')
+      ) {
+        return Promise.reject(normalizeError(error));
+      }
+
+      // Check if this request actually sent an Authorization header
+      const sentAuth =
+        originalRequest.headers?.Authorization ||
+        originalRequest.headers?.authorization;
+
+      // If the request had no auth header sent, do not attempt refresh or wipe session
+      if (!sentAuth) {
         return Promise.reject(normalizeError(error));
       }
 
@@ -114,7 +171,19 @@ axiosClient.interceptors.response.use(
       originalRequest._retry = true;
       isRefreshing = true;
 
-      const refreshToken = getActiveRefreshToken();
+      let refreshToken = getActiveRefreshToken();
+
+      // Fallback: If refresh token not in Redux state, check storage
+      if (!refreshToken) {
+        try {
+          const session = await authStorage.getAuthSession();
+          if (session?.refreshToken) {
+            refreshToken = session.refreshToken;
+          }
+        } catch {
+          // ignore
+        }
+      }
 
       if (!refreshToken) {
         isRefreshing = false;
@@ -125,13 +194,15 @@ axiosClient.interceptors.response.use(
       }
 
       try {
+        const cleanRefreshToken = refreshToken.replace(/^Bearer\s+/i, '').trim();
+
         // Execute Refresh Token API call using isolated refreshClient
         const refreshResponse = await refreshClient.post(
           '/auth/refresh',
           {},
           {
             headers: {
-              Authorization: `Bearer ${refreshToken}`,
+              Authorization: `Bearer ${cleanRefreshToken}`,
             },
           }
         );
@@ -149,11 +220,15 @@ axiosClient.interceptors.response.use(
           null;
 
         if (newAccessToken) {
+          const cleanNewToken = newAccessToken.replace(/^Bearer\s+/i, '').trim();
+
           // Update Redux state with new tokens
           store.dispatch(
             updateTokens({
-              token: newAccessToken,
-              refreshToken: newRefreshToken || refreshToken,
+              token: cleanNewToken,
+              refreshToken: newRefreshToken
+                ? newRefreshToken.replace(/^Bearer\s+/i, '').trim()
+                : cleanRefreshToken,
             })
           );
 
@@ -162,18 +237,21 @@ axiosClient.interceptors.response.use(
           if (storedSession) {
             await authStorage.saveAuthSession({
               ...storedSession,
-              token: newAccessToken,
-              refreshToken: newRefreshToken || storedSession.refreshToken || refreshToken,
+              token: cleanNewToken,
+              refreshToken:
+                newRefreshToken?.replace(/^Bearer\s+/i, '').trim() ||
+                storedSession.refreshToken ||
+                cleanRefreshToken,
             });
           }
 
           // Process queued 401 requests with new access token
-          processQueue(null, newAccessToken);
+          processQueue(null, cleanNewToken);
           isRefreshing = false;
 
           // Retry the original request
           if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+            originalRequest.headers.Authorization = `Bearer ${cleanNewToken}`;
           }
           return axiosClient(originalRequest);
         } else {
@@ -195,33 +273,40 @@ axiosClient.interceptors.response.use(
   }
 );
 
+import { formatErrorMessage } from '../helpers/errorHelper';
+
 /**
  * Normalizes HTTP/API errors into a predictable ApiError structure.
+ * Guarantees message is always a pure string.
  */
 function normalizeError(error: AxiosError<any>): ApiError {
-  let statusCode = error.response?.status;
-  let message = 'An unexpected error occurred. Please try again.';
+  const statusCode = error.response?.status;
+  let fallback = 'An unexpected error occurred. Please try again.';
 
-  if (error.response?.data?.message) {
-    message = error.response.data.message;
-  } else if (statusCode === 401) {
-    message = 'Session expired. Please log in again.';
+  if (statusCode === 401) {
+    fallback = 'Session expired. Please log in again.';
   } else if (statusCode === 403) {
-    message = 'Access denied. You do not have permission to perform this action.';
+    fallback = 'Access denied. You do not have permission to perform this action.';
   } else if (statusCode === 404) {
-    message = 'Requested resource not found.';
+    fallback = 'Requested resource not found.';
   } else if (statusCode === 500) {
-    message = 'Server error. Please try again later.';
+    fallback = 'Server error. Please try again later.';
   } else if (error.code === 'ECONNABORTED') {
-    message = 'Request timed out. Please check your internet connection.';
+    fallback = 'Request timed out. Please check your internet connection.';
   } else if (!error.response) {
-    message = 'Network error. Please check your internet connection.';
+    fallback = 'Network error. Please check your internet connection.';
   }
 
+  const message = formatErrorMessage(error, fallback);
+
   return {
+    ...error,
     message,
     statusCode,
+    status: statusCode,
+    response: error.response,
   };
 }
 
 export default axiosClient;
+

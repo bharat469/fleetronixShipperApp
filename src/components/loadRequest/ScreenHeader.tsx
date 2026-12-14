@@ -1,14 +1,26 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { MenuIcon, BellIcon, SearchIcon, FontFamily, ms, mvs, rf } from '../../helpers';
+import ProfileBottomSheet from '../common/ProfileBottomSheet';
+import { useUserRole } from '../../hooks/user/useUserRole';
+import { useUserProfileQuery } from '../../hooks/user/useUserProfileQuery';
+import { useLogout } from '../../hooks/auth/useLogout';
+import { useNotificationUnreadCount } from '../../hooks/notifications/useNotificationUnreadCount';
+import { useNotificationSocket } from '../../hooks/notifications/useNotificationSocket';
+import { useTransporterDrawer } from '../navigation/TransporterDrawerContext';
 
 interface ScreenHeaderProps {
   showMenu?: boolean;
   onMenuPress?: () => void;
   onNotificationPress?: () => void;
   onSearchPress?: () => void;
+  /** Overrides the default behaviour (opening the profile bottom sheet) */
   onProfilePress?: () => void;
   userInitials?: string;
+  /** Controls the subtitle text. Defaults to the logged-in user's role. */
+  persona?: 'shipper' | 'transporter';
+  hasUnreadNotifications?: boolean;
 }
 
 export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
@@ -18,42 +30,78 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   onSearchPress,
   onProfilePress,
   userInitials = 'SA',
+  persona,
+  hasUnreadNotifications,
 }) => {
+  const navigation = useNavigation<any>();
+  const role = useUserRole();
+  const { data: profile } = useUserProfileQuery();
+  const { logout } = useLogout();
+  const { hasUnread } = useNotificationUnreadCount();
+  const { openDrawer: openTransporterDrawer } = useTransporterDrawer();
+  useNotificationSocket();
+  const [isProfileSheetVisible, setIsProfileSheetVisible] = useState(false);
+
+  const showNotificationDot = hasUnreadNotifications !== undefined ? hasUnreadNotifications : hasUnread;
+
+  const resolvedPersona = persona ?? role;
+  const subtitleText = resolvedPersona === 'transporter' ? 'TRANSPORTER HUB' : 'SHIPPER HUB';
+  const userName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ');
+
+  const handleProfilePress = onProfilePress ?? (() => setIsProfileSheetVisible(true));
+  const handleSearchPress = onSearchPress ?? (() => navigation.navigate('SearchDrivers'));
+  const handleNotificationPress = onNotificationPress ?? (() => navigation.navigate('Notifications'));
+  const handleMenuPress = onMenuPress ?? (() => {
+    openTransporterDrawer();
+  });
+
   return (
     <View style={styles.container}>
       {/* Left Section: Menu (optional) + Fleetronix Brand Header */}
       <View style={styles.leftSection}>
         {showMenu && (
-          <TouchableOpacity onPress={onMenuPress} activeOpacity={0.7} style={styles.iconBtn}>
+          <TouchableOpacity onPress={handleMenuPress} activeOpacity={0.7} style={styles.iconBtn}>
             <MenuIcon width={ms(20)} height={mvs(20)} color="#1E293B" />
           </TouchableOpacity>
         )}
 
         <View style={styles.brandWrapper}>
           <Text style={styles.brandTitle}>Fleetronix</Text>
-          <Text style={styles.brandSubtitle}>SHIPPER HUB</Text>
+          <Text style={styles.brandSubtitle}>{subtitleText}</Text>
         </View>
       </View>
 
       {/* Right Section: Search, Bell Notification, Navy Profile Avatar */}
       <View style={styles.rightSection}>
-        <TouchableOpacity onPress={onSearchPress} activeOpacity={0.7} style={styles.iconBtn}>
+        <TouchableOpacity onPress={handleSearchPress} activeOpacity={0.7} style={styles.iconBtn}>
           <SearchIcon width={ms(18)} height={mvs(18)} color="#475569" />
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={onNotificationPress} activeOpacity={0.7} style={styles.iconBtn}>
+        <TouchableOpacity onPress={handleNotificationPress} activeOpacity={0.7} style={styles.iconBtn}>
           <View style={styles.bellWrapper}>
             <BellIcon width={ms(18)} height={mvs(18)} color="#475569" />
-            <View style={styles.notificationDot} />
+            {showNotificationDot && <View style={styles.notificationDot} />}
           </View>
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={onProfilePress} activeOpacity={0.7} style={styles.profileBtn}>
+
+        <TouchableOpacity onPress={handleProfilePress} activeOpacity={0.7} style={styles.profileBtn}>
           <View style={styles.avatarCircle}>
             <Text style={styles.avatarText}>{userInitials}</Text>
           </View>
         </TouchableOpacity>
       </View>
+
+      <ProfileBottomSheet
+        visible={isProfileSheetVisible}
+        onClose={() => setIsProfileSheetVisible(false)}
+        onViewProfile={() => navigation.navigate('Profile')}
+        onLogout={logout}
+        userInitials={userInitials}
+        userName={userName || undefined}
+        userEmail={profile?.email}
+        userRole={role}
+      />
     </View>
   );
 };

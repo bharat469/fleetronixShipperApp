@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TextInput } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import { FontFamily, ms, mvs, rf, Radius } from '../../helpers';
 import { UserProfile } from '../../api/types/user';
 
@@ -22,7 +22,26 @@ interface CompanyInfoSectionProps {
   onOperatingStatesChange: (val: string) => void;
   onShippingVolumeChange: (val: string) => void;
   onPrimaryGoodsChange: (val: string) => void;
+  /** When provided, the field is a master-data dropdown in edit mode instead of free text */
+  onIndustryTypePress?: () => void;
+  onBusinessTypePress?: () => void;
+  onOperatingStatesPress?: () => void;
 }
+
+/** Tappable box that opens a picker; looks like the text inputs it replaces */
+const DropdownField: React.FC<{ value: string; placeholder: string; onPress: () => void; testID?: string }> = ({
+  value,
+  placeholder,
+  onPress,
+  testID,
+}) => (
+  <TouchableOpacity style={[styles.inputBox, styles.dropdownBox]} onPress={onPress} activeOpacity={0.7} testID={testID}>
+    <Text style={[styles.textInput, styles.dropdownText, !value && styles.dropdownPlaceholder]} numberOfLines={1}>
+      {value || placeholder}
+    </Text>
+    <Text style={styles.dropdownChevron}>▾</Text>
+  </TouchableOpacity>
+);
 
 const displayValue = (val?: string | null) => (val && val.trim() ? val : '');
 
@@ -45,6 +64,9 @@ export const CompanyInfoSection: React.FC<CompanyInfoSectionProps> = ({
   onOperatingStatesChange,
   onShippingVolumeChange,
   onPrimaryGoodsChange,
+  onIndustryTypePress,
+  onBusinessTypePress,
+  onOperatingStatesPress,
 }) => {
   const company = profile?.company_info;
   const displayCompanyLegalName = isEditing
@@ -181,6 +203,13 @@ export const CompanyInfoSection: React.FC<CompanyInfoSectionProps> = ({
             <View style={styles.displayBox}>
               <Text style={styles.displayText}>{displayIndustryType}</Text>
             </View>
+          ) : onIndustryTypePress ? (
+            <DropdownField
+              value={industryType}
+              placeholder="Select Industry Type"
+              onPress={onIndustryTypePress}
+              testID="industry-type-dropdown"
+            />
           ) : (
             <View style={styles.inputBox}>
               <TextInput
@@ -202,6 +231,13 @@ export const CompanyInfoSection: React.FC<CompanyInfoSectionProps> = ({
           <View style={styles.displayBox}>
             <Text style={styles.displayText}>{displayBusinessType}</Text>
           </View>
+        ) : onBusinessTypePress ? (
+          <DropdownField
+            value={businessType}
+            placeholder="Select Business Type"
+            onPress={onBusinessTypePress}
+            testID="business-type-dropdown"
+          />
         ) : (
           <View style={styles.inputBox}>
             <TextInput
@@ -230,6 +266,24 @@ export const CompanyInfoSection: React.FC<CompanyInfoSectionProps> = ({
               <Text style={styles.noStatesText}>No selected states</Text>
             )}
           </View>
+        ) : onOperatingStatesPress ? (
+          <>
+            <DropdownField
+              value={stateNames.length > 0 ? `${stateNames.length} selected` : ''}
+              placeholder="Select Operating States"
+              onPress={onOperatingStatesPress}
+              testID="operating-states-dropdown"
+            />
+            {stateNames.length > 0 ? (
+              <View style={styles.tagDisplayRow}>
+                {stateNames.map((state, idx) => (
+                  <View key={idx} style={styles.stateTag}>
+                    <Text style={styles.stateTagText}>{state}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </>
         ) : (
           <View style={styles.inputBox}>
             <TextInput
@@ -355,6 +409,22 @@ const styles = StyleSheet.create({
     fontSize: rf(13),
     color: '#151B2B',
     paddingVertical: 0,
+  },
+  dropdownBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  dropdownText: {
+    flex: 1,
+    marginRight: ms(8),
+  },
+  dropdownPlaceholder: {
+    color: '#B8B8B8',
+  },
+  dropdownChevron: {
+    fontSize: rf(14),
+    color: '#697386',
   },
   tagDisplayRow: {
     flexDirection: 'row',

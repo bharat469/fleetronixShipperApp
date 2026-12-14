@@ -105,3 +105,6 @@ export interface ShipperDashboardRawResponse {
   data?: ShipperDashboardRawData;
 }
 
+export * from '../../types/loads/transporterDashboard';
+
+

@@ -15,6 +15,13 @@ export interface CompanyInfo {
   operating_state_ids?: string[];
   operating_states?: (string | OperatingState)[];
   primary_goods_type?: string;
+  // Transporter company fields (GET /transporter/profile)
+  established_year?: string | number;
+  cin_number?: string;
+  industry_type_name?: string;
+  business_type_name?: string;
+  fleet_size_id?: string;
+  fleet_size_name?: string;
 }
 
 export interface LegalInfo {
@@ -23,12 +30,15 @@ export interface LegalInfo {
   gst_tax_id?: string;
   ifsc_code?: string;
   payment_preference?: string;
+  upi_id?: string;
 }
 
 export interface ComplianceDocs {
   aadhar_address_proof?: string;
   business_license?: string;
   gst_document?: string;
+  /** Transporter: the GST slot is uploaded/stored under this key */
+  carrier_liability_insurance?: string;
 }
 
 export interface DocApproval {
@@ -84,6 +94,9 @@ export interface UserProfile {
   business_license_url?: string;
   aadhar_url?: string;
   kyc_status?: 'pending' | 'approved' | 'rejected' | string;
+  // Transporter post-detention charges
+  detention_charge_amount?: number | string;
+  detention_charge_unit?: string;
   created_at?: string;
   updated_at?: string;
 }

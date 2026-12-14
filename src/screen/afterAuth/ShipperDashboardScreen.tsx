@@ -23,7 +23,6 @@ import {
 } from '../../helpers';
 import ScreenHeader from '../../components/loadRequest/ScreenHeader';
 import { ErrorBottomSheet } from '../../components/ErrorBottomSheet';
-import { useLogout } from '../../hooks/auth/useLogout';
 import { useShipperDashboardQuery } from '../../hooks/dashboard/useShipperDashboardQuery';
 import { useActiveShipmentsQuery } from '../../hooks/shipments/useActiveShipmentsQuery';
 import { useUserProfileQuery } from '../../hooks/user/useUserProfileQuery';
@@ -36,7 +35,6 @@ import { getActiveShipmentsDateRange, ShipmentPeriod } from '../../helpers/dateU
 
 export const ShipperDashboardScreen: React.FC = () => {
   const navigation = useNavigation<any>();
-  const { logout } = useLogout();
   const [isErrorSheetVisible, setIsErrorSheetVisible] = useState(false);
   const [selectedShipmentPeriod, setSelectedShipmentPeriod] = useState<ShipmentPeriod>('this_month');
 
@@ -87,14 +85,6 @@ export const ShipperDashboardScreen: React.FC = () => {
     }
   }, [isDashboardError, dashboardError, isActiveShipmentsError, activeShipmentsError]);
 
-  const handleProfilePress = () => {
-    Alert.alert('Profile Options', 'Choose an action', [
-      { text: 'View Profile', onPress: () => navigation.navigate('Profile') },
-      { text: 'Log Out', style: 'destructive', onPress: logout },
-      { text: 'Cancel', style: 'cancel' },
-    ]);
-  };
-
   const handleViewAllLoads = () => {
     navigation.navigate('Loads');
   };
@@ -139,9 +129,8 @@ export const ShipperDashboardScreen: React.FC = () => {
       {/* Top Header Bar */}
       <ScreenHeader
         showMenu={false}
-        onNotificationPress={() => Alert.alert('Notifications', 'No new notifications.')}
-        onSearchPress={() => Alert.alert('Search', 'Search feature active.')}
-        onProfilePress={handleProfilePress}
+        onNotificationPress={() => navigation.navigate('Notifications')}
+        onSearchPress={() => navigation.navigate('SearchDrivers')}
         userInitials={userInitials}
       />
 
@@ -373,6 +362,7 @@ export const ShipperDashboardScreen: React.FC = () => {
               isLoading={isDashboardLoading}
               onViewAll={handleViewAllLoads}
               onLoadPress={handleLoadPress}
+              showCapacity
             />
 
             {/* 5. PAYMENTS SECTION (Fully API-Driven & Screenshot-Matched) */}

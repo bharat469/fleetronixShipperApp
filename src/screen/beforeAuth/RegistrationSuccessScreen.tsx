@@ -53,7 +53,11 @@ export const RegistrationSuccessScreen: React.FC = () => {
             {/* Top Section: Fleetronix Logo */}
             <View style={styles.topSection}>
               <View style={styles.logoWrapper}>
-                <SvgImage source={Svgs.logo} width={ms(135)} height={mvs(34)} />
+                <SvgImage
+                  source={accountType === 'shipper' ? Svgs.logoShipper : Svgs.logoTransporter}
+                  width={ms(135)}
+                  height={mvs(34)}
+                />
               </View>
             </View>
 

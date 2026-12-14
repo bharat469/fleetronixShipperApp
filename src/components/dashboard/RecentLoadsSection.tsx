@@ -20,6 +20,8 @@ interface RecentLoadsSectionProps {
   isLoading?: boolean;
   onViewAll?: () => void;
   onLoadPress?: (load: ShipperLoadItemViewModel) => void;
+  /** Show the load capacity (max payload) badge next to the material */
+  showCapacity?: boolean;
 }
 
 // Outlined / Styled Status Badge
@@ -112,6 +114,7 @@ export const RecentLoadsSection: React.FC<RecentLoadsSectionProps> = ({
   isLoading = false,
   onViewAll,
   onLoadPress,
+  showCapacity = false,
 }) => {
 
   return (
@@ -139,7 +142,7 @@ export const RecentLoadsSection: React.FC<RecentLoadsSectionProps> = ({
             const isLast = index === loads.length - 1;
             return (
               <TouchableOpacity
-                key={load.id || `load-${index}`}
+                key={`${load.id || 'load'}-${index}`}
                 style={[styles.loadItemContainer, isLast && styles.noBottomBorder]}
                 activeOpacity={onLoadPress ? 0.7 : 1}
                 onPress={() => onLoadPress?.(load)}
@@ -156,18 +159,25 @@ export const RecentLoadsSection: React.FC<RecentLoadsSectionProps> = ({
                   <LoadStatusBadge status={load.status} />
                 </View>
 
-                {/* Subtext Row: Material Badge (if available) + Date (if available) */}
-                {(load.material || load.date) ? (
+                {/* Subtext Row: Material + Capacity Badges (if available) + Date (if available) */}
+                {(load.material || load.date || (showCapacity && load.maxPayload)) ? (
                   <View style={styles.loadCategoryRow}>
-                    {load.material ? (
-                      <View style={styles.categoryBadge}>
-                        <Text style={styles.categoryBadgeText} numberOfLines={1}>
-                          {load.material}
-                        </Text>
-                      </View>
-                    ) : (
-                      <View />
-                    )}
+                    <View style={styles.badgeGroup}>
+                      {load.material ? (
+                        <View style={styles.categoryBadge}>
+                          <Text style={styles.categoryBadgeText} numberOfLines={1}>
+                            {load.material}
+                          </Text>
+                        </View>
+                      ) : null}
+                      {showCapacity && load.maxPayload ? (
+                        <View style={styles.categoryBadge} testID={`recent-load-capacity-${load.id}`}>
+                          <Text style={styles.categoryBadgeText} numberOfLines={1}>
+                            {load.maxPayload}
+                          </Text>
+                        </View>
+                      ) : null}
+                    </View>
                     {load.date ? <Text style={styles.loadDate}>{load.date}</Text> : null}
                   </View>
                 ) : null}
@@ -324,6 +334,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: mvs(6),
+  },
+  badgeGroup: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ms(6),
+    marginRight: ms(8),
   },
   categoryBadge: {
     backgroundColor: '#F1F5F9',

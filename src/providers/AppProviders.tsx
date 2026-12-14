@@ -3,6 +3,8 @@ import { Provider as ReduxProvider } from 'react-redux';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
+import { navigationRef } from '../navigation/navigationRef';
+import NotificationToastHost from '../components/common/NotificationToastHost';
 import { store } from '../store';
 
 /**
@@ -31,9 +33,11 @@ export const AppProviders: React.FC<AppProvidersProps> = ({ children }) => {
     <ReduxProvider store={store}>
       <QueryClientProvider client={queryClient}>
         <SafeAreaProvider>
-          <NavigationContainer>
+          <NavigationContainer ref={navigationRef}>
             {children}
           </NavigationContainer>
+          {/* In-app toasts for incoming notifications (rendered above every screen) */}
+          <NotificationToastHost />
         </SafeAreaProvider>
       </QueryClientProvider>
     </ReduxProvider>

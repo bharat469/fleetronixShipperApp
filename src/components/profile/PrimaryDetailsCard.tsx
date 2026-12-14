@@ -23,6 +23,8 @@ interface PrimaryDetailsCardProps {
   onMobileChange: (val: string) => void;
   onEmailChange: (val: string) => void;
   onEditPress: () => void;
+  /** Keep the fields as text even while the profile is in edit mode */
+  readOnly?: boolean;
 }
 
 const displayValue = (val?: string | null) => (val && val.trim() ? val : '');
@@ -41,15 +43,17 @@ export const PrimaryDetailsCard: React.FC<PrimaryDetailsCardProps> = ({
   onMobileChange,
   onEmailChange,
   onEditPress,
+  readOnly = false,
 }) => {
-  const displayEmail = isEditing ? email : displayValue(email || profile?.email);
-  const displayMobile = isEditing ? mobile : displayValue(mobile || profile?.mobile);
-  const displayPan = isEditing ? pan : displayValue(pan || profile?.pan);
-  const displayFirstName = isEditing ? firstName : displayValue(firstName || profile?.first_name);
-  const displayLastName = isEditing ? lastName : displayValue(lastName || profile?.last_name);
+  const showInputs = isEditing && !readOnly;
+  const displayEmail = showInputs ? email : displayValue(email || profile?.email);
+  const displayMobile = showInputs ? mobile : displayValue(mobile || profile?.mobile);
+  const displayPan = showInputs ? pan : displayValue(pan || profile?.pan);
+  const displayFirstName = showInputs ? firstName : displayValue(firstName || profile?.first_name);
+  const displayLastName = showInputs ? lastName : displayValue(lastName || profile?.last_name);
 
   return (
-    <View style={[styles.card, isEditing && styles.editingCardBg]}>
+    <View style={[styles.card, showInputs && styles.editingCardBg]}>
       {/* Card Header: Title & Edit Button */}
       <View style={styles.cardHeader}>
         <Text style={styles.cardTitle}>Primary Details</Text>
@@ -67,7 +71,7 @@ export const PrimaryDetailsCard: React.FC<PrimaryDetailsCardProps> = ({
       </View>
 
       {/* Fields Content */}
-      {!isEditing ? (
+      {!showInputs ? (
         /* View Mode Grid */
         <View style={styles.viewGrid}>
           {/* Row 1: First Name & Last Name */}

@@ -25,6 +25,7 @@ import {
   mvs,
   rf,
   Radius,
+  formatErrorMessage,
 } from '../../helpers';
 import { BeforeAuthNavigationProp, BeforeAuthParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store';
@@ -150,11 +151,10 @@ export const ChangePasswordScreen: React.FC = () => {
         });
       },
       onError: (error) => {
-        const backendMessage =
-          error?.message ||
-          (error as any)?.response?.data?.message ||
-          (error as any)?.response?.data?.error ||
-          'Unable to create password. Please try again.';
+        const backendMessage = formatErrorMessage(
+          error,
+          'Unable to create password. Please try again.'
+        );
 
         setErrorMessage(backendMessage);
         setIsErrorSheetVisible(true);
@@ -185,7 +185,11 @@ export const ChangePasswordScreen: React.FC = () => {
               {/* Top Navigation Bar & Fleetronix Logo */}
               <View style={styles.topSection}>
                 <View style={styles.logoWrapper}>
-                  <SvgImage source={Svgs.logo} width={ms(135)} height={mvs(34)} />
+                  <SvgImage
+                    source={accountType === 'shipper' ? Svgs.logoShipper : Svgs.logoTransporter}
+                    width={ms(135)}
+                    height={mvs(34)}
+                  />
                 </View>
 
                 {/* Page Title */}

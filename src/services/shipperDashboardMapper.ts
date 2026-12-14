@@ -1,3 +1,4 @@
+import { formatWeight } from './loads/browseLoadsMapper';
 import { ShipperDashboardRawResponse, RawShipperLoadItem } from '../api/types/dashboard';
 
 export interface ShipperMetricItem {
@@ -243,7 +244,7 @@ export const mapShipperDashboardResponse = (
 
     const maxPayload =
       item.max_payload !== undefined && item.max_payload !== null
-        ? `${item.max_payload} Tons`
+        ? formatWeight(item.max_payload, item.load_unit ?? item.weight_unit ?? item.max_payload_unit)
         : undefined;
 
     const date = formatDate(item.date || item.created_at || item.posted_date || item.pickup_date);
